@@ -27,7 +27,7 @@ function loadScreenshotManifest(): ScreenshotManifest | null {
 export const metadata = {
   title: "Signal Eye — Trend, Social and Ad intelligence",
   description:
-    "Spot emerging trends before they peak. Signal Eye monitors 24+ data sources — Reddit, GitHub, TikTok, Google Trends, arXiv, and more — to surface rising topics with momentum scoring, breakout predictions, and market signals.",
+    "See the signals that move before the market reacts. Signal Eye tracks live cross-source momentum so creators, founders, marketers, and investors can spot breakout trends with proof, freshness, and action-ready context.",
   keywords: [
     "trend intelligence platform",
     "emerging trends tool",
@@ -53,6 +53,65 @@ export const metadata = {
       "Monitor 24+ data sources for emerging trends. Momentum scoring, breakout predictions, and market signals.",
   },
 };
+
+const HOMEPAGE_PROOF_STORIES = [
+  {
+    id: "ai-agents",
+    audience: "Founder signal",
+    surfacedOn: "11 Mar 2026",
+    coverage: "5 sources · 31 captured signals",
+    sources: ["Product Hunt", "Reddit", "GitHub", "Hacker News", "X"],
+    headline:
+      "AI Agents showed up as a cross-source breakout, not a one-platform spike.",
+    copy:
+      "Use this kind of multi-source pattern to validate product and investment conviction before the category hardens.",
+  },
+  {
+    id: "ai-memory",
+    audience: "Builder signal",
+    surfacedOn: "12 Mar 2026",
+    coverage: "2 sources · 3 captured signals",
+    sources: ["Product Hunt", "Reddit"],
+    headline:
+      "AI Memory surfaced as an earlier workflow signal while the conversation was still narrow.",
+    copy:
+      "This is the shape of idea you validate before it becomes a crowded, consensus category.",
+  },
+  {
+    id: "data-leak",
+    audience: "Operator signal",
+    surfacedOn: "12 Mar 2026",
+    coverage: "2 sources · 2 captured signals",
+    sources: ["Hacker News", "Reddit"],
+    headline:
+      "Data Leak is a fast-moving discussion signal with immediate operational relevance.",
+    copy:
+      "Signal Eye is not only for idea discovery. It also helps teams spot conversations that can change risk, messaging, or product priority quickly.",
+  },
+] as const;
+
+const LANDING_PERSONA_LINKS = [
+  {
+    href: "/explore?lens=content",
+    label: "For creators",
+    description: "See content-ready topics before they flatten out.",
+  },
+  {
+    href: "/explore?lens=product",
+    label: "For founders",
+    description: "Find product demand before the market crowds in.",
+  },
+  {
+    href: "/explore?lens=seo",
+    label: "For marketers",
+    description: "Prioritize topics with real momentum behind them.",
+  },
+  {
+    href: "/explore?lens=investment",
+    label: "For investors",
+    description: "Filter for conviction signals, not just noise.",
+  },
+] as const;
 
 const FALLBACK_SCREENSHOT_SETS = {
   [LIGHT_THEME]: {
@@ -105,17 +164,19 @@ export default async function Page() {
     <main className="landing-page">
       <section className="landing-hero">
         <div className="landing-hero-content">
+          <p className="landing-kicker">Proof-first trend intelligence</p>
           <h1>
-            Spot the next big thing
+            See the signals that move
             <br />
             <span className="landing-hero-accent">
-              before everyone else does.
+              before the market reacts.
             </span>
           </h1>
           <p className="landing-subheadline">
-            Signal Eye tracks 24+ live data sources — Hacker News, Reddit,
-            GitHub, arXiv, YouTube, Google Trends and more — to surface emerging
-            trends the moment they start gaining momentum.
+            Signal Eye surfaced AI Agents on 11 Mar 2026 across 5 sources and
+            31 captured signals. Use the same workflow to spot breakout creator,
+            product, SEO, and investment opportunities with proof instead of
+            hype.
           </p>
           <div className="landing-cta-group">
             <Link href="/signup" className="landing-cta-primary">
@@ -128,6 +189,18 @@ export default async function Page() {
           <p className="landing-cta-note">
             No credit card required. Free tier available.
           </p>
+          <div className="landing-persona-links" aria-label="Primary workflows">
+            {LANDING_PERSONA_LINKS.map((persona) => (
+              <Link
+                key={persona.href}
+                href={persona.href}
+                className="landing-persona-link"
+              >
+                <strong>{persona.label}</strong>
+                <span>{persona.description}</span>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -139,6 +212,45 @@ export default async function Page() {
           src={screenshotSet.explorer}
           width={1440}
         />
+      </section>
+
+      <section className="landing-proof-section">
+        <div className="landing-proof-intro">
+          <p className="landing-kicker">Three recent signals</p>
+          <h2>Real topics from the feed, with dates and source coverage.</h2>
+          <p className="landing-features-lead">
+            These are not abstract claims about what Signal Eye might catch.
+            They are examples of what the product has already surfaced and how
+            different buyers could act on it.
+          </p>
+        </div>
+        <div className="landing-proof-grid">
+          {HOMEPAGE_PROOF_STORIES.map((story) => (
+            <article className="landing-proof-card" key={story.id}>
+              <div className="landing-proof-card-top">
+                <span className="landing-proof-audience">{story.audience}</span>
+                <span className="trend-date-chip">{story.coverage}</span>
+              </div>
+              <h3>
+                <Link href={`/trends/${story.id}`}>{story.headline}</Link>
+              </h3>
+              <p>{story.copy}</p>
+              <dl className="landing-proof-meta">
+                <div>
+                  <dt>First surfaced</dt>
+                  <dd>{story.surfacedOn}</dd>
+                </div>
+                <div>
+                  <dt>Sources</dt>
+                  <dd>{story.sources.join(", ")}</dd>
+                </div>
+              </dl>
+              <Link className="landing-proof-link" href={`/trends/${story.id}`}>
+                Review trend detail
+              </Link>
+            </article>
+          ))}
+        </div>
       </section>
 
       <section className="landing-stats">
@@ -284,7 +396,7 @@ export default async function Page() {
       </section>
 
       <section className="landing-use-cases">
-        <h2>Built for people who need to be early.</h2>
+        <h2>Choose the lens that matches how you make decisions.</h2>
         <div className="landing-personas-grid">
           <article className="landing-persona-card">
             <h3>Content creators</h3>
@@ -292,6 +404,9 @@ export default async function Page() {
               Know what your audience will care about next week, not last week.
               Plan content around trends that are rising, not already peaking.
             </p>
+            <Link className="landing-persona-card-link" href="/explore?lens=content">
+              Open content lens
+            </Link>
           </article>
           <article className="landing-persona-card">
             <h3>Indie hackers & builders</h3>
@@ -300,6 +415,9 @@ export default async function Page() {
               Eye&apos;s Build Ideas lens surfaces developer trends with low
               competition and rising demand.
             </p>
+            <Link className="landing-persona-card-link" href="/explore?lens=product">
+              Open product lens
+            </Link>
           </article>
           <article className="landing-persona-card">
             <h3>Founders & investors</h3>
@@ -308,6 +426,9 @@ export default async function Page() {
               shows up in TechCrunch. Validate thesis ideas with cross-source
               signal data.
             </p>
+            <Link className="landing-persona-card-link" href="/explore?lens=investment">
+              Open investment lens
+            </Link>
           </article>
           <article className="landing-persona-card">
             <h3>Marketers & SEO teams</h3>
@@ -315,6 +436,9 @@ export default async function Page() {
               Find keywords and topics with genuine momentum behind them. Move
               before your competitors even know the trend exists.
             </p>
+            <Link className="landing-persona-card-link" href="/explore?lens=seo">
+              Open SEO lens
+            </Link>
           </article>
         </div>
       </section>

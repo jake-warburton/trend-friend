@@ -3,8 +3,13 @@
 import { useEffect, useState } from "react";
 import { useScreenshotMode } from "@/lib/use-screenshot-mode";
 import { useAuth } from "@/components/auth-provider";
+import {
+  DataStatusPanel,
+  formatDataStatusTimestamp,
+} from "@/components/data-status-panel";
 import { useProfile } from "@/components/profile-provider";
 import type { AdIntelligenceResponse, AdIntelligenceKeyword, AdIntelligenceAdvertiser, AdIntelligencePlatformSummary } from "@/lib/types";
+import { AD_PREVIEW_KEYWORDS } from "@/lib/premium-previews";
 
 /* ── platform identity ─────────────────────────────────────────── */
 
@@ -301,7 +306,7 @@ function AdvertiserTable({ advertisers }: { advertisers: AdIntelligenceAdvertise
             {filtered.length === 0 && (
               <tr>
                 <td className="adi-td" colSpan={4} style={{ textAlign: "center", color: "var(--muted)" }}>
-                  No advertisers match "{filter}"
+                  No advertisers match &quot;{filter}&quot;
                 </td>
               </tr>
             )}
@@ -376,6 +381,43 @@ function Skeleton() {
   );
 }
 
+function AdPreviewSnapshot() {
+  return (
+    <section className="adi-section">
+      <div className="adi-section-head">
+        <h2 className="adi-section-title">Preview keywords</h2>
+        <span className="adi-section-count">{AD_PREVIEW_KEYWORDS.length}</span>
+      </div>
+      <div className="adi-table-wrap">
+        <table className="adi-table">
+          <thead>
+            <tr>
+              <th className="adi-th adi-th-left">Keyword</th>
+              <th className="adi-th adi-th-right">CPC</th>
+              <th className="adi-th adi-th-right">Volume</th>
+              <th className="adi-th adi-th-left">Competition</th>
+            </tr>
+          </thead>
+          <tbody>
+            {AD_PREVIEW_KEYWORDS.map((kw, index) => (
+              <tr
+                key={kw.keyword}
+                className="adi-row"
+                style={{ animationDelay: `${index * 40}ms` }}
+              >
+                <td className="adi-td">{kw.keyword}</td>
+                <td className="adi-td adi-td-right adi-td-mono">{kw.cpc}</td>
+                <td className="adi-td adi-td-right adi-td-mono">{kw.volume}</td>
+                <td className="adi-td">{kw.competition}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 /* ── main dashboard ─────────────────────────────────────────────── */
 
 export function AdIntelligenceDashboard() {
@@ -384,28 +426,73 @@ export function AdIntelligenceDashboard() {
   const isScreenshot = useScreenshotMode();
   const [data, setData] = useState<AdIntelligenceResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
 
   const shouldShow = isScreenshot || (isPro && !authLoading && !profileLoading);
 
   useEffect(() => {
-    if (!shouldShow) { setLoading(false); return; }
+    if (!shouldShow) {
+      return;
+    }
+
+    let cancelled = false;
     fetch("/api/ad-intelligence")
       .then((res) => res.ok ? res.json() : null)
-      .then((json) => { if (json) setData(json); })
-      .catch(() => {})
-      .finally(() => setLoading(false));
+      .then((json) => {
+        if (cancelled) {
+          return;
+        }
+        setData(json);
+        setHasError(json === null);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setHasError(true);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [shouldShow]);
 
   if (!shouldShow) return null;
   if (loading) return <Skeleton />;
 
   if (!data) {
+    const fallbackTimestamp = formatDataStatusTimestamp("2026-03-25T22:37:00Z");
+
     return (
-      <div className="adi-wrap">
-        <p style={{ color: "var(--muted)", textAlign: "center", padding: 48 }}>
-          No ad intelligence data available yet.
-        </p>
-      </div>
+      <>
+        <style>{`.adi-teaser { display: none !important; }`}</style>
+        <div className="adi-wrap">
+          <DataStatusPanel
+            badge="Fallback snapshot"
+            title={
+              hasError
+                ? "Live ad intelligence is temporarily unavailable."
+                : "No fresh ad intelligence publish is available right now."
+            }
+            copy="Signal Eye is showing a preview keyword snapshot so this page still demonstrates the workflow instead of collapsing into an empty state."
+            meta={
+              fallbackTimestamp
+                ? `Last successful preview reference: ${fallbackTimestamp}.`
+                : null
+            }
+            tone={hasError ? "fallback" : "warning"}
+            actionHref="/explore?lens=seo"
+            actionLabel="Open SEO lens"
+          />
+          <div style={{ marginTop: 16 }}>
+            <AdPreviewSnapshot />
+          </div>
+        </div>
+      </>
     );
   }
 
@@ -431,6 +518,17 @@ export function AdIntelligenceDashboard() {
             See who is advertising around trending topics, which platforms they target, and what keywords they compete on
           </p>
         </header>
+        <DataStatusPanel
+          badge="Live feed"
+          title="Current published ad intelligence is available."
+          copy="This view is using the latest published keyword and advertiser snapshot."
+          meta={
+            data.generatedAt
+              ? `Last successful ad refresh: ${formatDataStatusTimestamp(data.generatedAt)}.`
+              : null
+          }
+          tone="live"
+        />
 
         <div className="adi-stats-row">
           <StatCard label="Keywords" value={data.topKeywords.length} />

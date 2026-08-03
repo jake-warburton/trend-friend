@@ -2,8 +2,16 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
+import {
+  DataStatusPanel,
+  formatDataStatusTimestamp,
+} from "@/components/data-status-panel";
 import { BreakingFeedSection } from "@/components/explorer/breaking-feed-section";
 import { TrendingCarousel } from "@/components/explorer/trending-carousel";
+import {
+  SOCIAL_PREVIEW_HASHTAGS,
+  SOCIAL_PREVIEW_TOPICS,
+} from "@/lib/premium-previews";
 import type { BreakingFeed } from "@/lib/types";
 
 const SocialGeoMap = dynamic(
@@ -57,6 +65,45 @@ export function formatSocialTimestamp(timestamp: string | null | undefined): str
   }).format(parsed);
 }
 
+function SocialPreviewSnapshot() {
+  return (
+    <section className="social-intel-preview">
+      <h2>Preview snapshot</h2>
+      <div className="social-intel-preview-tags">
+        {SOCIAL_PREVIEW_HASHTAGS.map((tag) => (
+          <span className="social-intel-preview-tag" key={tag}>
+            {tag}
+          </span>
+        ))}
+      </div>
+      <div className="adi-section" style={{ marginTop: 8 }}>
+        <div className="adi-table-wrap">
+          <table className="adi-table">
+            <thead>
+              <tr>
+                <th className="adi-th adi-th-left">Topic</th>
+                <th className="adi-th adi-th-left">Category</th>
+                <th className="adi-th adi-th-left">Location</th>
+                <th className="adi-th adi-th-right">Volume</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SOCIAL_PREVIEW_TOPICS.map((topic) => (
+                <tr className="adi-row" key={topic.name}>
+                  <td className="adi-td">{topic.name}</td>
+                  <td className="adi-td">{topic.category}</td>
+                  <td className="adi-td">{topic.location}</td>
+                  <td className="adi-td adi-td-right adi-td-mono">{topic.volume}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function SocialIntelligenceDashboard() {
   const [trendingTopics, setTrendingTopics] = useState<TrendingTopic[] | null>(null);
   const [breakingFeed, setBreakingFeed] = useState<BreakingFeed | null>(null);
@@ -94,6 +141,7 @@ export function SocialIntelligenceDashboard() {
   const hasTrendingTopics = (trendingTopics?.length ?? 0) > 0;
   const hasBreakingItems = (breakingFeed?.items?.length ?? 0) > 0;
   const lastUpdatedLabel = formatSocialTimestamp(latestFetchedAt ?? breakingFeed?.updatedAt ?? null);
+  const fallbackTimestamp = formatDataStatusTimestamp("2026-03-25T22:37:00Z");
 
   if (hasError) {
     return (
@@ -104,14 +152,20 @@ export function SocialIntelligenceDashboard() {
             <h1>Social Intelligence</h1>
             <p>Real-time trending topics and breaking news from curated X accounts.</p>
           </div>
-          <section className="adi-gate" style={{ marginTop: 24 }}>
-            <div className="adi-gate-inner">
-              <div className="adi-gate-badge">Data unavailable</div>
-              <p className="adi-gate-copy">
-                The social feeds could not be loaded from Supabase right now.
-              </p>
-            </div>
-          </section>
+          <DataStatusPanel
+            badge="Fallback snapshot"
+            title="Live social feeds are temporarily unavailable."
+            copy="Signal Eye is showing a preview snapshot instead of a dead page so you can still review the shape of the dataset."
+            meta={
+              fallbackTimestamp
+                ? `Last successful preview reference: ${fallbackTimestamp}.`
+                : null
+            }
+            tone="fallback"
+            actionHref="/explore?lens=content"
+            actionLabel="Open content lens"
+          />
+          <SocialPreviewSnapshot />
         </div>
       </>
     );
@@ -126,15 +180,22 @@ export function SocialIntelligenceDashboard() {
             <h1>Social Intelligence</h1>
             <p>Real-time trending topics and breaking news from curated X accounts.</p>
           </div>
-          <section className="adi-gate" style={{ marginTop: 24 }}>
-            <div className="adi-gate-inner">
-              <div className="adi-gate-badge">No live items</div>
-              <p className="adi-gate-copy">
-                No recent social trend rows or breaking items are currently published.
-                {lastUpdatedLabel ? ` Last checked ${lastUpdatedLabel}.` : ""}
-              </p>
-            </div>
-          </section>
+          <DataStatusPanel
+            badge="Fallback snapshot"
+            title="No fresh social publish is available right now."
+            copy="The live social and breaking feed publish is quiet, so this page is falling back to a preview snapshot instead of hiding the workflow."
+            meta={
+              lastUpdatedLabel
+                ? `Last successful social refresh: ${lastUpdatedLabel}.`
+                : fallbackTimestamp
+                  ? `Last successful preview reference: ${fallbackTimestamp}.`
+                  : null
+            }
+            tone="warning"
+            actionHref="/explore?lens=content"
+            actionLabel="Open content lens"
+          />
+          <SocialPreviewSnapshot />
         </div>
       </>
     );
@@ -148,6 +209,17 @@ export function SocialIntelligenceDashboard() {
           <h1>Social Intelligence</h1>
           <p>Real-time trending topics and breaking news from curated X accounts.</p>
         </div>
+        <DataStatusPanel
+          badge="Live feed"
+          title="Current published social data is available."
+          copy="This view is using the latest published social and breaking-news snapshot."
+          meta={
+            lastUpdatedLabel
+              ? `Last successful social refresh: ${lastUpdatedLabel}.`
+              : null
+          }
+          tone="live"
+        />
         <SocialGeoMap
           trends={trendingTopics ?? []}
           selectedLocation={selectedLocation}

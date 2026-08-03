@@ -14,12 +14,20 @@ import {
   buildTrendCardKey,
   buildTrendAudienceBadge,
   summarizeTrendAudience,
+  formatCollapsedCorroborationSummary,
+  formatCollapsedSourceDriverSummary,
 } from "./format";
 import { buildSourceContributionInsights, formatSourceLabel } from "@/lib/source-health";
 import { getPrimaryEvidenceLink, normalizeEvidenceUrl, summarizeEvidencePreview } from "@/lib/evidence-links";
 import { getExplorerForecastBadge } from "@/lib/forecast-ui";
 import { getSeasonalityBadge } from "@/lib/seasonality-ui";
 import { getWikipediaLinkFromDetail } from "@/lib/wikipedia";
+import {
+  formatSignalFreshnessLabel,
+  getSignalFreshnessBadge,
+  summarizeSourceInsightHealth,
+  summarizeSourceInsightWarning,
+} from "@/lib/trend-trust";
 
 type ExplorerCardProps = {
   trend: TrendExplorerRecord;
@@ -66,6 +74,11 @@ export function ExplorerCard({ trend, index, detail, sources, isUpdated }: Explo
         sources,
       ).slice(0, 5)
     : [];
+  const trendFreshnessBadge = getSignalFreshnessBadge(trend.latestSignalAt);
+  const corroborationSummary = formatCollapsedCorroborationSummary(detail, trend);
+  const sourceDriverSummary = formatCollapsedSourceDriverSummary(sourceInsights);
+  const sourceHealthSummary = summarizeSourceInsightHealth(sourceInsights.slice(0, 3));
+  const sourceHealthWarning = summarizeSourceInsightWarning(sourceInsights.slice(0, 3));
 
   return (
     <article
@@ -123,6 +136,26 @@ export function ExplorerCard({ trend, index, detail, sources, isUpdated }: Explo
               ))}
             </div>
           )}
+          <div className="explorer-trust-strip">
+            <div className="explorer-trust-row">
+              {trendFreshnessBadge ? (
+                <span
+                  className={`source-freshness-badge source-freshness-badge-${trendFreshnessBadge.tone}`}
+                >
+                  {formatSignalFreshnessLabel(trendFreshnessBadge)}
+                </span>
+              ) : null}
+              <span>{corroborationSummary}</span>
+            </div>
+            {sourceDriverSummary ? (
+              <div className="explorer-card-driver-line">
+                <span>{sourceDriverSummary}</span>
+              </div>
+            ) : null}
+            <div className={sourceHealthWarning ? "stale-warning explorer-card-support-line" : "explorer-card-support-line"}>
+              <span>{sourceHealthWarning ?? sourceHealthSummary}</span>
+            </div>
+          </div>
         </div>
 
         <div className="explorer-metrics-row">

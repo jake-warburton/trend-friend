@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { AiUseCasesDashboard } from "@/components/ai-use-cases-dashboard";
 import { JsonLd, buildCollectionPageJsonLd } from "@/components/json-ld";
+import { AI_USE_CASE_PREVIEW_CLUSTERS } from "@/lib/premium-previews";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.signaleye.live";
 
@@ -23,19 +24,12 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-const PREVIEW_CLUSTERS = [
-  "Agent workflows and orchestration",
-  "Coding copilots and dev assistants",
-  "Research, synthesis, and reasoning",
-  "Content, design, and creative production",
-];
-
 export default function AiUseCasesPage() {
   const jsonLd = buildCollectionPageJsonLd({
     name: "AI Use Cases",
     description: "Public-signal intelligence on how AI tools are being used",
     url: `${SITE_URL}/ai-use-cases`,
-    numberOfItems: PREVIEW_CLUSTERS.length,
+    numberOfItems: AI_USE_CASE_PREVIEW_CLUSTERS.length,
   });
 
   return (
@@ -94,7 +88,7 @@ export default function AiUseCasesPage() {
               </div>
             </div>
             <div className="ai-use-case-cluster-grid">
-              {PREVIEW_CLUSTERS.map((label) => (
+              {AI_USE_CASE_PREVIEW_CLUSTERS.map((label) => (
                 <article className="ai-use-case-cluster-card" key={label}>
                   <div className="ai-use-case-cluster-top">
                     <div>

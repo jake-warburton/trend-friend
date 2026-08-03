@@ -9,6 +9,7 @@ import { formatCategoryLabel } from "@/lib/category-labels";
 import { formatSourceLabel } from "@/lib/source-health";
 import { formatCountryLabel, getRegionName } from "@/lib/geo-map-data";
 import { confidenceBucketForTrend } from "@/lib/trend-filters";
+import { summarizeTrendCorroboration } from "@/lib/trend-trust";
 
 export function formatTimestamp(value: string) {
   return new Intl.DateTimeFormat("en-GB", {
@@ -131,20 +132,7 @@ export function formatCollapsedCorroborationSummary(
   detail: TrendDetailRecord | undefined,
   trend: TrendExplorerRecord,
 ) {
-  if (!detail) {
-    return `Corroborated by ${trend.coverage.sourceCount} source${trend.coverage.sourceCount === 1 ? "" : "s"}`;
-  }
-
-  const supportingSources = detail.sourceContributions.filter(
-    (contribution) => contribution.scoreSharePercent >= 5,
-  ).length;
-  if (supportingSources >= 2) {
-    return `Corroborated by ${supportingSources} contributing sources`;
-  }
-  if (detail.sourceContributions.length === 1) {
-    return `Driven mainly by ${formatSourceLabel(detail.sourceContributions[0].source)}`;
-  }
-  return `Backed by ${trend.coverage.signalCount} signal${trend.coverage.signalCount === 1 ? "" : "s"} across ${trend.coverage.sourceCount} sources`;
+  return summarizeTrendCorroboration(trend.coverage, detail?.sourceContributions);
 }
 
 export function movementClassName(rankChange: number | null | undefined) {

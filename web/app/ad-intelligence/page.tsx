@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AdIntelligenceDashboard } from "@/components/ad-intelligence-dashboard";
 import { JsonLd, buildCollectionPageJsonLd } from "@/components/json-ld";
+import { AD_PREVIEW_KEYWORDS } from "@/lib/premium-previews";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.signaleye.live";
 
@@ -18,14 +19,6 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
 };
-
-const FAKE_KEYWORDS = [
-  { keyword: "AI automation tools", cpc: "$4.82", volume: "201K", competition: "HIGH" },
-  { keyword: "cloud security platform", cpc: "$7.15", volume: "156K", competition: "HIGH" },
-  { keyword: "low-code development", cpc: "$3.40", volume: "134K", competition: "MEDIUM" },
-  { keyword: "remote team management", cpc: "$2.95", volume: "98K", competition: "MEDIUM" },
-  { keyword: "sustainable packaging", cpc: "$1.80", volume: "72K", competition: "LOW" },
-];
 
 export default function AdIntelligencePage() {
   const jsonLd = buildCollectionPageJsonLd({
@@ -57,7 +50,7 @@ export default function AdIntelligencePage() {
               </tr>
             </thead>
             <tbody>
-              {FAKE_KEYWORDS.map((kw) => (
+              {AD_PREVIEW_KEYWORDS.map((kw) => (
                 <tr key={kw.keyword} className="adi-row">
                   <td className="adi-td">{kw.keyword}</td>
                   <td className="adi-td adi-td-right adi-td-mono">{kw.cpc}</td>

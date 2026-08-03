@@ -26,6 +26,13 @@ import {
   getSourceFreshnessBadge,
   summarizeTopSourceDrivers,
 } from "@/lib/source-health";
+import {
+  formatSignalFreshnessLabel,
+  getSignalFreshnessBadge,
+  summarizeSourceInsightHealth,
+  summarizeSourceInsightWarning,
+  summarizeTrendCorroboration,
+} from "@/lib/trend-trust";
 import Image from "next/image";
 import { getWikipediaLinkFromDetail } from "@/lib/wikipedia";
 import { TrendScoreChart } from "@/components/trend-score-chart";
@@ -252,6 +259,12 @@ export default async function TrendDetailPage({ params }: TrendDetailPageProps) 
       }
     : null;
   const sourceInsights = buildSourceContributionInsights(trend.sourceContributions, sourceSummary.sources);
+  const leadSourceInsights = sourceInsights.slice(0, 3);
+  const trendFreshnessBadge = getSignalFreshnessBadge(trend.latestSignalAt);
+  const corroborationSummary = summarizeTrendCorroboration(trend.coverage, trend.sourceContributions);
+  const sourceDriverSummary = summarizeTopSourceDrivers(trend.sourceContributions);
+  const sourceHealthSummary = summarizeSourceInsightHealth(leadSourceInsights);
+  const sourceHealthWarning = summarizeSourceInsightWarning(leadSourceInsights);
   const visibleMarketFootprint = trend.marketFootprint.filter((metric) => !metric.isEstimated);
 
   const articleDescription = trend.wikipediaDescription ?? trend.summary ?? `${trend.name} is an emerging trend tracked by Signal Eye.`;
@@ -343,6 +356,77 @@ export default async function TrendDetailPage({ params }: TrendDetailPageProps) 
             <strong>{trend.firstSeenAt ? formatDateOnly(trend.firstSeenAt) : "This run"}</strong>
           </div>
         </div>
+      </section>
+
+      <section className="detail-trust-panel">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">Trust</p>
+            <h2>How reliable this read looks right now</h2>
+          </div>
+          <small className="section-heading-meta">
+            Source telemetry refreshed {formatTimestamp(sourceSummary.generatedAt)}
+          </small>
+        </div>
+
+        <div className="detail-trust-grid">
+          <article className="detail-trust-card">
+            <span className="detail-trust-label">Latest signal</span>
+            <strong>{formatTimestamp(trend.latestSignalAt)}</strong>
+            <div className="detail-trust-copy">
+              {trendFreshnessBadge ? (
+                <span className={`source-freshness-badge source-freshness-badge-${trendFreshnessBadge.tone}`}>
+                  {formatSignalFreshnessLabel(trendFreshnessBadge)}
+                </span>
+              ) : null}
+              <span>{trend.coverage.signalCount} captured signals in the current read</span>
+            </div>
+          </article>
+
+          <article className="detail-trust-card">
+            <span className="detail-trust-label">Corroboration</span>
+            <strong>{trend.coverage.sourceCount} source{trend.coverage.sourceCount === 1 ? "" : "s"}</strong>
+            <p>{corroborationSummary}</p>
+          </article>
+
+          <article className="detail-trust-card">
+            <span className="detail-trust-label">Source drivers</span>
+            <strong>{leadSourceInsights[0]?.title ?? "Awaiting source attribution"}</strong>
+            <p>{sourceDriverSummary}</p>
+          </article>
+
+          <article className="detail-trust-card">
+            <span className="detail-trust-label">Source health</span>
+            <strong>{sourceHealthWarning ? "Watch a contributing source" : "Contributing fetches look stable"}</strong>
+            <p>{sourceHealthWarning ?? sourceHealthSummary}</p>
+          </article>
+        </div>
+
+        {leadSourceInsights.length > 0 ? (
+          <div className="detail-trust-sources">
+            {leadSourceInsights.map((insight) => {
+              const fetchFreshnessBadge = getSourceFreshnessBadge(insight.fetchedAt ?? insight.latestSignalAt);
+              return (
+                <article className="detail-trust-source" key={insight.source}>
+                  <div className="detail-trust-source-head">
+                    <strong>{insight.title}</strong>
+                    <span className={contributionHealthClassName(insight.status)}>
+                      {insight.statusLabel}
+                    </span>
+                    {fetchFreshnessBadge ? (
+                      <span className={`source-freshness-badge source-freshness-badge-${fetchFreshnessBadge.tone}`}>
+                        {fetchFreshnessBadge.label}
+                      </span>
+                    ) : null}
+                  </div>
+                  <p>
+                    {insight.scoreSharePercent.toFixed(1)}% of score · {insight.fetchSummary}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+        ) : null}
       </section>
 
       {wikipediaData ? (

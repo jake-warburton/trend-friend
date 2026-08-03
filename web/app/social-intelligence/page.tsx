@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SocialIntelligenceDashboard } from "@/components/social-intelligence-dashboard";
 import { JsonLd, buildCollectionPageJsonLd } from "@/components/json-ld";
+import {
+  SOCIAL_PREVIEW_HASHTAGS,
+  SOCIAL_PREVIEW_TOPICS,
+} from "@/lib/premium-previews";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.signaleye.live";
 
@@ -18,15 +22,6 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
 };
-
-const FAKE_HASHTAGS = ["#AIAgents", "#QuantumComputing", "#RemoteWork", "#DeFi", "#CleanEnergy"];
-const FAKE_TOPICS = [
-  { name: "AI Code Assistants", category: "Technology", location: "Worldwide", volume: "142K" },
-  { name: "Nuclear Fusion Breakthrough", category: "Science", location: "United States", volume: "89K" },
-  { name: "Decentralized Social", category: "Crypto", location: "Worldwide", volume: "67K" },
-  { name: "Lab-Grown Meat Approval", category: "Health", location: "Europe", volume: "54K" },
-  { name: "Rust Programming Language", category: "Developer Tools", location: "Worldwide", volume: "41K" },
-];
 
 export default function SocialIntelligencePage() {
   const jsonLd = buildCollectionPageJsonLd({
@@ -49,7 +44,7 @@ export default function SocialIntelligencePage() {
         <section style={{ marginTop: 24 }}>
           <h2 style={{ fontSize: 16, marginBottom: 12 }}>Trending Now</h2>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
-            {FAKE_HASHTAGS.map((tag) => (
+            {SOCIAL_PREVIEW_HASHTAGS.map((tag) => (
               <span
                 key={tag}
                 style={{
@@ -73,7 +68,7 @@ export default function SocialIntelligencePage() {
               </tr>
             </thead>
             <tbody>
-              {FAKE_TOPICS.map((topic) => (
+              {SOCIAL_PREVIEW_TOPICS.map((topic) => (
                 <tr key={topic.name}>
                   <td style={{ padding: 8, borderBottom: "1px solid var(--border)" }}>{topic.name}</td>
                   <td style={{ padding: 8, borderBottom: "1px solid var(--border)" }}>{topic.category}</td>

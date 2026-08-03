@@ -38,6 +38,10 @@ Items marked DONE were completed on the develop branch.
 
 ## Now
 
+### Conversion And Monetization Plan
+
+See [CONVERSION_GROWTH_PLAN.md](/Users/jakewarburton/Documents/repos/trend-friend/context/business/CONVERSION_GROWTH_PLAN.md).
+
 ### Source Health As A Product Surface
 
 Why:
